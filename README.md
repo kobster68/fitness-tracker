@@ -20,6 +20,6 @@ Open [Fitness Tracker](http://127.0.0.1:8080). The page checks [the health endpo
 
 ## Verify failure and recovery
 
-1. Run `docker compose stop db` and refresh the page. It displays **Database connection unavailable** and the endpoint returns HTTP 503.
-2. Run `docker compose start db`. Once `docker compose ps` shows the database as healthy, refresh and check that **Database connected** returns.
+1. Run `docker compose stop database` and refresh the page. It displays **Database connection unavailable** and the endpoint returns HTTP 503.
+2. Run `docker compose start database`. Once `docker compose ps` shows the database as healthy, refresh and check that **Database connected** returns.
 3. Run `docker compose down` when finished. The named volume retains database data across restarts.
