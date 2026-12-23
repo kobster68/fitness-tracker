@@ -1,6 +1,6 @@
 # Fitness Tracker
 
-The Docker foundation serves a browser page that checks whether FastAPI can query PostgreSQL.
+Fitness Tracker runs a React frontend, FastAPI backend, and PostgreSQL in Docker Compose.
 
 ## Run locally
 
@@ -16,10 +16,14 @@ Set a local database password in `.env` before first startup. PostgreSQL uses th
 docker compose up --build -d
 ```
 
-Open [Fitness Tracker](http://127.0.0.1:8080). The page checks [the health endpoint](http://127.0.0.1:8080/api/health) through the same address. A working connection displays **Database connected** and the endpoint returns HTTP 200.
+The backend runs Alembic migrations during startup. Open [Fitness Tracker](http://127.0.0.1:8080), choose **Create an account**, then sign in with the username and password you registered. Registration stays open for additional users.
+
+Refreshing keeps you signed in. Signing out deletes your session from PostgreSQL. Sessions have no server-side expiration and the browser cookie uses its normal session lifetime. Before serving the app over HTTPS, set `AUTH_SECURE_COOKIE=true` in `.env`.
+
+The [health endpoint](http://127.0.0.1:8080/api/health) is available without signing in. It returns HTTP 200 when FastAPI can query PostgreSQL.
 
 ## Verify failure and recovery
 
-1. Run `docker compose stop database` and refresh the page. It displays **Database connection unavailable** and the endpoint returns HTTP 503.
-2. Run `docker compose start database`. Once `docker compose ps` shows the database as healthy, refresh and check that **Database connected** returns.
+1. Run `docker compose stop database` and confirm that the health endpoint returns HTTP 503.
+2. Run `docker compose start database`. Once `docker compose ps` shows the database as healthy, confirm that the health endpoint returns HTTP 200.
 3. Run `docker compose down` when finished. The named volume retains database data across restarts.
