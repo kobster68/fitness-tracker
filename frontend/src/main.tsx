@@ -109,13 +109,13 @@ function App() {
             <label htmlFor="username">Username</label>
             <input id="username" name="username" autoComplete="username"
               autoCapitalize="none" spellCheck={false} minLength={3}
-              maxLength={32} pattern="[A-Za-z0-9_]+" required />
-            {registering && <p className="hint">3–32 letters, numbers, or underscores.</p>}
+              maxLength={registering ? 16 : 32} pattern="[A-Za-z0-9_]+" required />
+            {registering && <p className="hint">3–16 letters, numbers, or underscores.</p>}
             <label htmlFor="password">Password</label>
             <input id="password" name="password" type="password"
               autoComplete={registering ? "new-password" : "current-password"}
-              minLength={registering ? 12 : undefined} maxLength={128} required />
-            {registering && <p className="hint">Use at least 12 characters.</p>}
+              minLength={registering ? 8 : undefined} maxLength={128} required />
+            {registering && <p className="hint">Use at least 8 characters.</p>}
             <button type="submit" disabled={busy}>
               {registering ? "Create account" : "Sign in"}
             </button>

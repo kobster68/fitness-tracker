@@ -20,7 +20,11 @@ SessionCookie = Annotated[str | None, Cookie(alias=cookie_name, max_length=43)]
 
 class Credentials(BaseModel):
     username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_]+$")
-    password: Annotated[SecretStr, Field(min_length=12, max_length=128)]
+    password: Annotated[SecretStr, Field(min_length=8, max_length=128)]
+
+
+class RegistrationCredentials(Credentials):
+    username: str = Field(min_length=3, max_length=16, pattern=r"^[a-zA-Z0-9_]+$")
 
 
 class Account(BaseModel):
@@ -36,7 +40,7 @@ def require_auth_request(
 
 
 @router.post("/register", status_code=201, dependencies=[Depends(require_auth_request)])
-def register(credentials: Credentials) -> Response:
+def register(credentials: RegistrationCredentials) -> Response:
     username = credentials.username.lower()
     password_hash = password_hasher.hash(credentials.password.get_secret_value())
     try:
