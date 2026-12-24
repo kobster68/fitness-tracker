@@ -27,7 +27,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "127.0.0.1:8080:80"
+      - "${FRONTEND_BIND_ADDRESS:-127.0.0.1}:8080:80"
     depends_on:
       - backend
 volumes:
