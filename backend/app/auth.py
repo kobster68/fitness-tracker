@@ -41,7 +41,7 @@ def require_auth_request(
 
 @router.post("/register", status_code=201, dependencies=[Depends(require_auth_request)])
 def register(credentials: RegistrationCredentials) -> Response:
-    username = credentials.username.lower()
+    username = credentials.username
     password_hash = password_hasher.hash(credentials.password.get_secret_value())
     try:
         with psycopg.connect() as connection:
@@ -56,7 +56,7 @@ def register(credentials: RegistrationCredentials) -> Response:
 
 @router.post("/login", dependencies=[Depends(require_auth_request)])
 def login(credentials: Credentials, response: Response) -> Account:
-    username = credentials.username.lower()
+    username = credentials.username
     password = credentials.password.get_secret_value()
     with psycopg.connect() as connection:
         user = connection.execute(

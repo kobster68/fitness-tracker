@@ -16,7 +16,7 @@ Set a local database password in `.env` before first startup. PostgreSQL uses th
 docker compose up --build -d
 ```
 
-The backend runs Alembic migrations during startup. Open [Fitness Tracker](http://127.0.0.1:8080), choose **Create an account**, then sign in with the username and password you registered. Registration stays open for additional users.
+The backend runs Alembic migrations during startup. Open [Fitness Tracker](http://127.0.0.1:8080), choose **Create an account**, then sign in with the exact username and password you registered. Usernames are case-sensitive, and registration stays open for additional users.
 
 Refreshing keeps you signed in. Signing out deletes your session from PostgreSQL. Sessions have no server-side expiration and the browser cookie uses its normal session lifetime. Before serving the app over HTTPS, set `AUTH_SECURE_COOKIE=true` in `.env`.
 
