@@ -6,7 +6,65 @@
 }
 
 main {
-  max-width: 36rem;
-  margin: 3rem auto;
+  max-width: 25rem;
+  margin: clamp(1.5rem, 8vw, 4rem) auto;
   padding: 0 1.25rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+input,
+button {
+  box-sizing: border-box;
+  min-height: 44px;
+  font: inherit;
+  border: 1px solid #68756e;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+}
+
+input {
+  width: 100%;
+}
+
+form label:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
+button {
+  color: white;
+  background: #254735;
+  cursor: pointer;
+}
+
+form button,
+.secondary {
+  margin-top: 0.75rem;
+}
+
+.secondary {
+  background: transparent;
+  color: #254735;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+:is(input, button):focus-visible {
+  outline: 2px solid #275d97;
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.error {
+  color: #8c2525;
 }
