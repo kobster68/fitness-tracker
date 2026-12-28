@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { FoodDictionary } from "./FoodDictionary";
 import "./style.css";
 
 type Account = { username: string };
@@ -97,10 +98,13 @@ function App() {
       {message && <p role="status">{message}</p>}
       {account === undefined && !error && <p role="status">Checking your session…</p>}
       {account && (
-        <section>
-          <p>Signed in as <strong>{account.username}</strong></p>
-          <button type="button" disabled={busy} onClick={handleLogout}>Sign out</button>
-        </section>
+        <>
+          <section>
+            <p>Signed in as <strong>{account.username}</strong></p>
+            <button type="button" disabled={busy} onClick={handleLogout}>Sign out</button>
+          </section>
+          <FoodDictionary key={account.username} />
+        </>
       )}
       {account === null && (
         <section>

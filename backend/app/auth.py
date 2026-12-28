@@ -31,6 +31,10 @@ class Account(BaseModel):
     username: str
 
 
+class AuthenticatedAccount(Account):
+    id: int
+
+
 def require_auth_request(
     request_marker: Annotated[str | None, Header(alias="X-Fitness-Request")] = None,
 ) -> None:
@@ -83,29 +87,29 @@ def login(credentials: Credentials, response: Response) -> Account:
     return Account(username=username)
 
 
-def require_account(session: SessionCookie = None) -> Account:
+def require_account(session: SessionCookie = None) -> AuthenticatedAccount:
     if session:
         with psycopg.connect() as connection:
             user = connection.execute(
                 """
-                SELECT users.username
+                SELECT users.id, users.username
                 FROM sessions JOIN users ON sessions.user_id = users.id
                 WHERE sessions.token_digest = %s
                 """,
                 (sha256(session.encode()).digest(),),
             ).fetchone()
         if user:
-            return Account(username=user[0])
+            return AuthenticatedAccount(id=user[0], username=user[1])
 
     raise HTTPException(401, "Sign in required")
 
 
 @router.get("/me")
 def current_account(
-    response: Response, account: Annotated[Account, Depends(require_account)]
+    response: Response, account: Annotated[AuthenticatedAccount, Depends(require_account)]
 ) -> Account:
     response.headers["Cache-Control"] = "no-store"
-    return account
+    return Account(username=account.username)
 
 
 @router.post("/logout", status_code=204, dependencies=[Depends(require_auth_request)])
