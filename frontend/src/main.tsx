@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { FoodDictionary } from "./FoodDictionary";
+import { NutritionDay, localDate } from "./FoodLog";
 import "./style.css";
 
 type Account = { username: string };
@@ -30,6 +32,8 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [nutritionView, setNutritionView] = useState<"home" | "log" | "dictionary">("home");
+  const [logDay, setLogDay] = useState(localDate);
 
   useEffect(() => {
     async function checkSession() {
@@ -81,6 +85,8 @@ function App() {
     try {
       await submitAuth("logout");
       setAccount(null);
+      setNutritionView("home");
+      setLogDay(localDate());
     } catch {
       setError("Could not sign out. Please try again.");
     } finally {
@@ -97,10 +103,25 @@ function App() {
       {message && <p role="status">{message}</p>}
       {account === undefined && !error && <p role="status">Checking your session…</p>}
       {account && (
-        <section>
-          <p>Signed in as <strong>{account.username}</strong></p>
-          <button type="button" disabled={busy} onClick={handleLogout}>Sign out</button>
-        </section>
+        <>
+          <section>
+            <p>Signed in as <strong>{account.username}</strong></p>
+            <button type="button" disabled={busy} onClick={handleLogout}>Sign out</button>
+          </section>
+          <nav className="nutrition-nav" aria-label="Nutrition">
+            <button type="button" className={nutritionView === "home" ? "" : "secondary"}
+              aria-pressed={nutritionView === "home"} onClick={() => setNutritionView("home")}>Home</button>
+            <button type="button" className={nutritionView === "log" ? "" : "secondary"}
+              aria-pressed={nutritionView === "log"} onClick={() => setNutritionView("log")}>Food log</button>
+            <button type="button" className={nutritionView === "dictionary" ? "" : "secondary"}
+              aria-pressed={nutritionView === "dictionary"} onClick={() => setNutritionView("dictionary")}>Food dictionary</button>
+          </nav>
+          {nutritionView === "dictionary" ? (
+            <FoodDictionary key={account.username} />
+          ) : (
+            <NutritionDay key={account.username} day={logDay} onDayChange={setLogDay} view={nutritionView} />
+          )}
+        </>
       )}
       {account === null && (
         <section>
