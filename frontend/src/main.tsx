@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { FoodDictionary } from "./FoodDictionary";
+import { FoodLog, localDate } from "./FoodLog";
 import "./style.css";
 
 type Account = { username: string };
@@ -31,6 +32,8 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [nutritionView, setNutritionView] = useState<"log" | "dictionary">("log");
+  const [logDay, setLogDay] = useState(localDate);
 
   useEffect(() => {
     async function checkSession() {
@@ -82,6 +85,8 @@ function App() {
     try {
       await submitAuth("logout");
       setAccount(null);
+      setNutritionView("log");
+      setLogDay(localDate());
     } catch {
       setError("Could not sign out. Please try again.");
     } finally {
@@ -103,7 +108,15 @@ function App() {
             <p>Signed in as <strong>{account.username}</strong></p>
             <button type="button" disabled={busy} onClick={handleLogout}>Sign out</button>
           </section>
-          <FoodDictionary key={account.username} />
+          <nav className="nutrition-nav" aria-label="Nutrition">
+            <button type="button" className={nutritionView === "log" ? "" : "secondary"}
+              aria-pressed={nutritionView === "log"} onClick={() => setNutritionView("log")}>Food log</button>
+            <button type="button" className={nutritionView === "dictionary" ? "" : "secondary"}
+              aria-pressed={nutritionView === "dictionary"} onClick={() => setNutritionView("dictionary")}>Food dictionary</button>
+          </nav>
+          {nutritionView === "log" ? (
+            <FoodLog key={account.username} day={logDay} onDayChange={setLogDay} />
+          ) : <FoodDictionary key={account.username} />}
         </>
       )}
       {account === null && (

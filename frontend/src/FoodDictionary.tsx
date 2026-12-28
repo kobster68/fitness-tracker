@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 
-type Food = {
+export type Food = {
   id: number;
   name: string;
   serving_label: string;
@@ -19,7 +19,7 @@ const foodFields = [
   { name: "fat_grams", label: "Fat (g)", min: 0 },
 ] as const;
 
-const foodsUrl = "/api/nutrition/foods";
+export const foodsUrl = "/api/nutrition/foods";
 
 export function FoodDictionary() {
   const [foods, setFoods] = useState<Food[] | null>(null);
