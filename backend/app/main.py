@@ -1,8 +1,17 @@
 import psycopg
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.auth import router as auth_router
+
 app = FastAPI(title="Fitness Tracker")
+app.include_router(auth_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
+    return JSONResponse({"detail": "Invalid request fields"}, status_code=422)
 
 
 @app.get("/api/health")
