@@ -100,7 +100,7 @@ export function FoodDictionary() {
               {foods.map(food => (
                 <li key={food.id}>
                   <h3>{food.name}</h3>
-                  <p>{food.serving_label} · {Number(food.serving_grams)} g</p>
+                  <p>1 {food.serving_label} · {Number(food.serving_grams)} g</p>
                   <p>
                     {Number(food.calories)} kcal · {Number(food.protein_grams)} g protein ·{" "}
                     {Number(food.carb_grams)} g carbs · {Number(food.fat_grams)} g fat
