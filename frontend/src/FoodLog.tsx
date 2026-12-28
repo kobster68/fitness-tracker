@@ -44,27 +44,33 @@ function NutritionSummary({ nutrition }: { nutrition: Nutrition }) {
   );
 }
 
-export function FoodLog({ day, onDayChange }: { day: string; onDayChange: (day: string) => void }) {
+export function NutritionDay({ day, onDayChange, view }: {
+  day: string;
+  onDayChange: (day: string) => void;
+  view: "home" | "log";
+}) {
   return (
     <section className="nutrition-panel">
-      <h2>Food log</h2>
-      <label htmlFor="log-date">Log date</label>
+      <h2>{view === "home" ? "Home" : "Food log"}</h2>
+      <label htmlFor="log-date">Date</label>
       <div className="log-date-controls">
-        <button type="button" aria-label="Previous day" onClick={() => onDayChange(moveDate(day, -1))}>‹</button>
+        <button type="button" aria-label="Previous day" disabled={day === "0001-01-02"}
+          onClick={() => onDayChange(moveDate(day, -1))}>‹</button>
         <input id="log-date" type="date" value={day} min="0001-01-02" max="9999-12-30"
           onChange={event => {
             if (event.currentTarget.validity.valid && event.currentTarget.value) {
               onDayChange(event.currentTarget.value);
             }
           }} />
-        <button type="button" aria-label="Next day" onClick={() => onDayChange(moveDate(day, 1))}>›</button>
+        <button type="button" aria-label="Next day" disabled={day === "9999-12-30"}
+          onClick={() => onDayChange(moveDate(day, 1))}>›</button>
       </div>
-      <DayLog key={day} day={day} />
+      <DayLog key={`${day}-${view}`} day={day} view={view} />
     </section>
   );
 }
 
-function DayLog({ day }: { day: string }) {
+function DayLog({ day, view }: { day: string; view: "home" | "log" }) {
   const [log, setLog] = useState<DailyLog>();
   const [editor, setEditor] = useState<Editor>();
   const [removing, setRemoving] = useState<number>();
@@ -110,6 +116,27 @@ function DayLog({ day }: { day: string }) {
     } finally {
       setRemoving(undefined);
     }
+  }
+
+  if (view === "home") {
+    return (
+      <>
+        <h3>Daily totals</h3>
+        {error && <p className="error" role="alert">{error}</p>}
+        {!log && !error && <p role="status">Loading totals…</p>}
+        {log && (
+          <>
+            <dl className="daily-totals">
+              <div><dt>Calories</dt><dd>{display(log.totals.calories)} kcal</dd></div>
+              <div><dt>Protein</dt><dd>{display(log.totals.protein_grams)} g</dd></div>
+              <div><dt>Carbs</dt><dd>{display(log.totals.carb_grams)} g</dd></div>
+              <div><dt>Fat</dt><dd>{display(log.totals.fat_grams)} g</dd></div>
+            </dl>
+            {log.meals.length === 0 && <p>No food logged for this day.</p>}
+          </>
+        )}
+      </>
+    );
   }
 
   return (

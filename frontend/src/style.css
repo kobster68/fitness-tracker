@@ -146,3 +146,21 @@ button:disabled {
 .log-entry-form {
   margin-top: 0.75rem;
 }
+
+.daily-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.daily-totals div {
+  padding: 0.75rem;
+  border: 1px solid #bec9c2;
+  border-radius: 0.375rem;
+}
+
+.daily-totals dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
