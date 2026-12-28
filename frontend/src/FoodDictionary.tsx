@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 type Food = {
   id: number;
   name: string;
-  serving_label: string | null;
+  serving_label: string;
   serving_grams: string;
   calories: string;
   protein_grams: string;
@@ -63,7 +63,7 @@ export function FoodDictionary() {
         body: JSON.stringify({
           ...data,
           name: String(data.name).trim(),
-          serving_label: String(data.serving_label).trim() || null,
+          serving_label: String(data.serving_label).trim() || "serving",
         }),
       });
       if (!response.ok) {
@@ -100,7 +100,7 @@ export function FoodDictionary() {
               {foods.map(food => (
                 <li key={food.id}>
                   <h3>{food.name}</h3>
-                  <p>{food.serving_label || "One serving"} · {Number(food.serving_grams)} g</p>
+                  <p>{food.serving_label} · {Number(food.serving_grams)} g</p>
                   <p>
                     {Number(food.calories)} kcal · {Number(food.protein_grams)} g protein ·{" "}
                     {Number(food.carb_grams)} g carbs · {Number(food.fat_grams)} g fat
@@ -121,11 +121,13 @@ export function FoodDictionary() {
           <h3>{editing ? "Edit food" : "Add food"}</h3>
           <label htmlFor="food-name">Food name</label>
           <input id="food-name" name="name" maxLength={120} defaultValue={editing?.name} required />
-          <label htmlFor="serving-label">Serving label (optional)</label>
+          <label htmlFor="serving-label">Serving unit</label>
           <input
             id="serving-label" name="serving_label" maxLength={80}
-            defaultValue={editing?.serving_label ?? ""} placeholder="1 slice"
+            defaultValue={editing?.serving_label ?? "serving"} placeholder="serving"
+            aria-describedby="serving-label-hint"
           />
+          <p className="hint" id="serving-label-hint">Use a unit name like slice or cup.</p>
           <p>Enter the weight and nutrition for one serving.</p>
           {foodFields.map(({ name, label, min }) => (
             <div className="food-field" key={name}>

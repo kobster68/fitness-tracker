@@ -1,10 +1,11 @@
+import re
 from decimal import Decimal
 from typing import Annotated
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from psycopg.rows import dict_row
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app.auth import AuthenticatedAccount, require_account, require_auth_request
 
@@ -16,13 +17,23 @@ NutrientAmount = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=3)
 class FoodInput(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     serving_label: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
-    ] | None = None
+        str, StringConstraints(min_length=1, max_length=80)
+    ] = "serving"
     serving_grams: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)]
     calories: NutrientAmount
     protein_grams: NutrientAmount
     carb_grams: NutrientAmount
     fat_grams: NutrientAmount
+
+    @field_validator("serving_label", mode="before")
+    @classmethod
+    def normalize_serving_label(cls, value: object) -> object:
+        if value is None:
+            return "serving"
+        if isinstance(value, str):
+            # Earlier versions suggested labels like "1 slice".
+            return re.sub(r"^\d+(?:[.,]\d+)?(?:\s+|$)", "", value.strip()) or "serving"
+        return value
 
 
 class Food(FoodInput):
